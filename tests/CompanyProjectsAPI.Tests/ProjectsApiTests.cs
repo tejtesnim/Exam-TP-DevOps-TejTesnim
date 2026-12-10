@@ -17,29 +17,54 @@ public class ProjectsApiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task Get_Health_ReturnsOkAndHealthy()
     {
-        // TODO 1 : Ajouter le paramètre manquant 
-        var response = await _client.GetAsync("............");
+        // Arrange
+        var uri = "/health";
+
+        // Act
+        var response = await _client.GetAsync(uri);
+
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
     public async Task Get_AllTasks_ReturnsSuccess()
     {
-        // TODO 2 : Ajouter le paramètre manquant 
-        var response = await _client.GetAsync("..............");
+        // Arrange
+        var uri = "/api/tasks/all";
+
+        // Act
+        var response = await _client.GetAsync(uri);
+
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
     public async Task Get_TaskById_ExistingId_ReturnsOkAndTask()
     {
-        var taskToCreate = new TaskItem(0, "Setup CI Pipeline", "To Do", "Urgent");
-        // TODO 3 : Ajouter le paramètre manquant 
-        var postResponse = await _client.PostAsJsonAsync(".................", taskToCreate);
-        var createdTask = await postResponse.Content.ReadFromJsonAsync<TaskItem>();
-        var response = await _client.GetAsync($"/api/tasks/{createdTask.Id}");
+        // Arrange
+        var taskToCreate = new TaskItem(
+            0, "Setup CI Pipeline", "To Do", "Urgent");
+
+        var postResponse = await _client.PostAsJsonAsync(
+            "/api/tasks/create", taskToCreate);
+
+        var createdTask = await postResponse.Content
+            .ReadFromJsonAsync<TaskItem>();
+
+        Assert.NotNull(createdTask);
+
+        // Act
+        var response = await _client.GetAsync(
+            $"/api/tasks/{createdTask.Id}");
+
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var fetchedTask = await response.Content.ReadFromJsonAsync<TaskItem>();
+
+        var fetchedTask = await response.Content
+            .ReadFromJsonAsync<TaskItem>();
+
         Assert.NotNull(fetchedTask);
         Assert.Equal(createdTask.Id, fetchedTask.Id);
         Assert.Equal(createdTask.Title, fetchedTask.Title);
@@ -50,26 +75,43 @@ public class ProjectsApiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task Get_TaskById_NonExistingId_ReturnsNotFound()
     {
+        // Arrange
         var nonExistingId = 99999;
-        // TODO 4 : Ajouter le paramètre manquant 
-        var response = await _client.GetAsync($"............../{nonExistingId}");
+
+        // Act
+        var response = await _client.GetAsync(
+            $"/api/tasks/{nonExistingId}");
+
+        // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
     public async Task Post_Task_ReturnsCreatedAndValidTask()
     {
-        var taskToCreate = new TaskItem(0, "Write Integration Tests", "In Progress", "High");
-        // TODO 5 : Ajouter le paramètre manquant 
-        var response = await _client.PostAsJsonAsync("...........", taskToCreate);
+        // Arrange
+        var taskToCreate = new TaskItem(
+            0, "Write Integration Tests", "In Progress", "High");
+
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/tasks/create", taskToCreate);
+
+        // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
-        var createdTask = await response.Content.ReadFromJsonAsync<TaskItem>();
+
+        var createdTask = await response.Content
+            .ReadFromJsonAsync<TaskItem>();
+
         Assert.NotNull(createdTask);
         Assert.True(createdTask.Id > 0);
         Assert.Equal(taskToCreate.Title, createdTask.Title);
         Assert.Equal(taskToCreate.Status, createdTask.Status);
         Assert.Equal(taskToCreate.Priority, createdTask.Priority);
-        Assert.Equal($"/api/tasks/{createdTask.Id}", response.Headers.Location.OriginalString);
+
+        Assert.Equal(
+            $"/api/tasks/{createdTask.Id}",
+            response.Headers.Location.OriginalString);
     }
 }
